@@ -1,0 +1,82 @@
+package com.vulmo.app.feature.auth
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.vulmo.app.data.AuthRepository
+import com.vulmo.app.data.remote.dto.RegisterRequest
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+data class AuthUiState(
+    val loading: Boolean = false,
+    val error: String? = null,
+)
+
+@HiltViewModel
+class AuthViewModel @Inject constructor(
+    private val repo: AuthRepository,
+) : ViewModel() {
+
+    var ui by mutableStateOf(AuthUiState())
+        private set
+
+    fun login(identifier: String, password: String, onSuccess: () -> Unit) {
+        if (identifier.isBlank() || password.isBlank()) {
+            ui = ui.copy(error = "Enter your email/username and password.")
+            return
+        }
+        ui = ui.copy(loading = true, error = null)
+        viewModelScope.launch {
+            repo.login(identifier, password)
+                .onSuccess { ui = ui.copy(loading = false); onSuccess() }
+                .onFailure { ui = ui.copy(loading = false, error = it.message) }
+        }
+    }
+
+    fun register(
+        firstName: String,
+        lastName: String,
+        email: String,
+        username: String,
+        password: String,
+        accountType: String,
+        agreed: Boolean,
+        onSuccess: () -> Unit,
+    ) {
+        when {
+            firstName.isBlank() || lastName.isBlank() || email.isBlank() ||
+                username.isBlank() || password.isBlank() -> {
+                ui = ui.copy(error = "Please fill in every field.")
+                return
+            }
+            password.length < 8 -> {
+                ui = ui.copy(error = "Password must be at least 8 characters.")
+                return
+            }
+            !agreed -> {
+                ui = ui.copy(error = "Please accept the terms to continue.")
+                return
+            }
+        }
+        ui = ui.copy(loading = true, error = null)
+        viewModelScope.launch {
+            repo.register(
+                RegisterRequest(
+                    firstName = firstName.trim(),
+                    lastName = lastName.trim(),
+                    email = email.trim(),
+                    username = username.trim(),
+                    password = password,
+                    accountType = accountType,
+                    agreed = agreed,
+                )
+            )
+                .onSuccess { ui = ui.copy(loading = false); onSuccess() }
+                .onFailure { ui = ui.copy(loading = false, error = it.message) }
+        }
+    }
+}
