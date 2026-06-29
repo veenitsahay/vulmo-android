@@ -29,6 +29,8 @@ class SessionManager @Inject constructor(
 
     fun hasSession(): Boolean = tokenStore.accessToken != null
 
+    fun refreshToken(): String? = tokenStore.refreshToken
+
     fun currentUser(): UserDto? = tokenStore.userJson?.let {
         runCatching { gson.fromJson(it, UserDto::class.java) }.getOrNull()
     }

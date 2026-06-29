@@ -20,6 +20,16 @@ android {
         // Base URL for the Vulmo backend. Trailing slash required by Retrofit.
         // Override per build type below if you want to point at a local server.
         buildConfigField("String", "API_BASE_URL", "\"https://api.vulmo.org/\"")
+
+        // The backend's *web* OAuth client id, reused as the Credential Manager serverClientId so
+        // the Google ID token's `aud` matches what the backend already verifies. Native sign-in
+        // additionally needs an Android OAuth client (package + debug/release SHA-1) registered in
+        // the same Google Cloud project — see README / plan §2d.
+        buildConfigField(
+            "String",
+            "GOOGLE_SERVER_CLIENT_ID",
+            "\"314723781686-vo0i9vnevu9iv8keih06cibmjimnd25p.apps.googleusercontent.com\"",
+        )
     }
 
     buildTypes {
@@ -85,4 +95,9 @@ dependencies {
 
     // Encrypted token storage
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
+
+    // Native Google sign-in (Credential Manager + Google ID token)
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 }

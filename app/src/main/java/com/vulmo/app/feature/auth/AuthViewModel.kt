@@ -1,5 +1,6 @@
 package com.vulmo.app.feature.auth
 
+import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -19,6 +20,7 @@ data class AuthUiState(
 @HiltViewModel
 class AuthViewModel @Inject constructor(
     private val repo: AuthRepository,
+    private val googleHelper: GoogleSignInHelper,
 ) : ViewModel() {
 
     var ui by mutableStateOf(AuthUiState())
@@ -76,6 +78,23 @@ class AuthViewModel @Inject constructor(
                 )
             )
                 .onSuccess { ui = ui.copy(loading = false); onSuccess() }
+                .onFailure { ui = ui.copy(loading = false, error = it.message) }
+        }
+    }
+
+    /**
+     * Native Google sign-in: obtain an ID token via Credential Manager, then exchange it at
+     * /api/auth/google. [accountType] only matters when the Google account is new to Vulmo.
+     */
+    fun loginWithGoogle(context: Context, accountType: String, onSuccess: () -> Unit) {
+        ui = ui.copy(loading = true, error = null)
+        viewModelScope.launch {
+            googleHelper.getIdToken(context)
+                .onSuccess { idToken ->
+                    repo.loginWithGoogle(idToken, accountType)
+                        .onSuccess { ui = ui.copy(loading = false); onSuccess() }
+                        .onFailure { ui = ui.copy(loading = false, error = it.message) }
+                }
                 .onFailure { ui = ui.copy(loading = false, error = it.message) }
         }
     }

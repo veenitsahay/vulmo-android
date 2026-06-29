@@ -3,12 +3,19 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- White "V" mark, centered within the adaptive-icon safe zone. -->
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="9"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M40,40 L54,70 L68,40" />
+    <!-- Vulmo "V" glyph (matches the web favicon), scaled/centered into the adaptive-icon
+         safe zone. The 32-unit artwork is scaled 2.5x and translated to centre. -->
+    <group
+        android:scaleX="2.5"
+        android:scaleY="2.5"
+        android:translateX="9"
+        android:translateY="14">
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillAlpha="0.92"
+            android:pathData="M10,5 L15,18 L17,14 L21,22 L26,5 L20,5 L17,11 L14,5 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M15,18 L17,14 L17,27 L16,27 Z" />
+    </group>
 </vector>

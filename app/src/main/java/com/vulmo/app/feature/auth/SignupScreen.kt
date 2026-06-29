@@ -14,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,12 +24,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.vulmo.app.ui.components.ErrorBanner
+import com.vulmo.app.ui.components.VulmoLogo
 import com.vulmo.app.ui.components.VulmoPrimaryButton
 import com.vulmo.app.ui.components.VulmoTextField
 
@@ -46,6 +49,7 @@ fun SignupScreen(
     var accountType by remember { mutableStateOf("worker") }
     var agreed by remember { mutableStateOf(false) }
     val ui = viewModel.ui
+    val context = LocalContext.current
 
     Column(
         modifier = Modifier
@@ -54,6 +58,8 @@ fun SignupScreen(
             .padding(24.dp),
     ) {
         Spacer(Modifier.height(24.dp))
+        VulmoLogo(markSize = 36.dp, textSize = 26.sp)
+        Spacer(Modifier.height(20.dp))
         Text(
             "Create your account",
             fontSize = 28.sp,
@@ -116,6 +122,16 @@ fun SignupScreen(
                 viewModel.register(firstName, lastName, email, username, password, accountType, agreed, onRegistered)
             },
         )
+        Spacer(Modifier.height(12.dp))
+        OutlinedButton(
+            onClick = { viewModel.loginWithGoogle(context, accountType, onRegistered) },
+            enabled = !ui.loading,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+        ) {
+            Text("Continue with Google")
+        }
         Spacer(Modifier.height(8.dp))
         TextButton(
             onClick = onBack,

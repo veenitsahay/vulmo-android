@@ -20,12 +20,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.vulmo.app.ui.components.ErrorBanner
+import com.vulmo.app.ui.components.VulmoLogo
 import com.vulmo.app.ui.components.VulmoPrimaryButton
 import com.vulmo.app.ui.components.VulmoTextField
 
@@ -38,6 +40,7 @@ fun LoginScreen(
     var identifier by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     val ui = viewModel.ui
+    val context = LocalContext.current
 
     Column(
         modifier = Modifier
@@ -46,13 +49,8 @@ fun LoginScreen(
             .padding(24.dp),
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(
-            "Vulmo",
-            color = MaterialTheme.colorScheme.primary,
-            fontSize = 40.sp,
-            fontWeight = FontWeight.ExtraBold,
-        )
-        Spacer(Modifier.height(4.dp))
+        VulmoLogo()
+        Spacer(Modifier.height(8.dp))
         Text(
             "Send today. Build forever.",
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
@@ -74,16 +72,17 @@ fun LoginScreen(
         )
         Spacer(Modifier.height(16.dp))
 
-        // Google SSO is wired in a later step (needs a Google OAuth Android client + SHA-1
-        // fingerprint, then the Credential Manager / Google Identity flow).
+        // Native Google sign-in via Credential Manager. Requires an Android OAuth client
+        // (package + SHA-1) registered in the Google Cloud project; until then this surfaces a
+        // friendly "no credential available" error instead of signing in.
         OutlinedButton(
-            onClick = { },
-            enabled = false,
+            onClick = { viewModel.loginWithGoogle(context, "worker", onLoggedIn) },
+            enabled = !ui.loading,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),
         ) {
-            Text("Continue with Google (coming soon)")
+            Text("Continue with Google")
         }
         Spacer(Modifier.height(24.dp))
 

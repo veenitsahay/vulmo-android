@@ -45,7 +45,10 @@ works on the emulator; a real device needs the prod https URL.)
 - **Login** (email/username + password) and **Signup** (worker/employer) wired to
   `/api/auth/login` and `/api/auth/register`
 - Encrypted token persistence + auto-skip to the dashboard for returning users
-- A dashboard shell that greets the logged-in user
+- **Worker dashboard** — earned balance, VulmoScore gauge, recipients (list + add), live FX quote
+  and **real remittance transfers**, and transfer history
+- **Employer dashboard** — organisation summary, add worker, connect payroll, workforce list
+- **Native Google sign-in** (see below) and automatic access-token refresh on `401`
 - Retrofit client already wired for `/api/fx/history` (the new backend endpoint)
 
 > **Backend note:** the FX endpoint (`/api/fx/history`) was added to the backend in this
@@ -54,10 +57,21 @@ works on the emulator; a real device needs the prod https URL.)
 
 ## Google Sign-In
 
-The button is present but disabled. Native Google sign-in needs a **Google OAuth Android
-client** (with your debug + release SHA-1 fingerprints) registered under the existing
-`314723781686-...apps.googleusercontent.com` project, then the Credential Manager flow
-to obtain an ID token that we POST to `/api/auth/google`. Wired in a follow-up.
+The **Continue with Google** button (on both login and signup) is wired: it runs the native
+**Credential Manager** flow, obtains a Google **ID token**, and POSTs it to `/api/auth/google`.
+
+It needs one **manual, one-time** Google Cloud step before it works on a device — until then the
+button shows a friendly "no credential available" message instead of crashing:
+
+1. Add an **Android OAuth client** under the existing
+   `314723781686-...apps.googleusercontent.com` project (Google Cloud Console → APIs & Services →
+   Credentials → Create credentials → OAuth client ID → **Android**), with:
+   - **Package name:** `com.vulmo.app`
+   - **Debug SHA-1:** `2D:27:93:C7:AA:2C:B9:84:85:7E:80:2A:29:D7:36:32:77:9D:1C:80`
+     (regenerate anytime with `./gradlew :app:signingReport`; add your **release** SHA-1 too before shipping)
+2. No client secret is used on the device. The project's **web** client id is reused as the
+   Credential Manager `serverClientId` (`GOOGLE_SERVER_CLIENT_ID` in `app/build.gradle.kts`) so the
+   ID token's audience matches what the backend already verifies for the web app.
 
 ## Roadmap
 
