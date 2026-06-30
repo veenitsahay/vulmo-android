@@ -9,6 +9,7 @@ import com.vulmo.app.data.AuthRepository
 import com.vulmo.app.data.DashboardRepository
 import com.vulmo.app.data.SessionManager
 import com.vulmo.app.data.SessionState
+import com.vulmo.app.data.demo.DemoMode
 import com.vulmo.app.data.remote.dto.AddWorkerRequest
 import com.vulmo.app.data.remote.dto.BalanceDto
 import com.vulmo.app.data.remote.dto.ConnectPayrollRequest
@@ -81,6 +82,14 @@ class DashboardViewModel @Inject constructor(
 
     fun load() {
         if (isEmployer) loadEmployer() else loadWorker()
+    }
+
+    val demoEnabled: Boolean get() = DemoMode.enabled
+
+    /** Debug-only: flip demo data on/off and reload. */
+    fun toggleDemo() {
+        DemoMode.enabled = !DemoMode.enabled
+        load()
     }
 
     // ---------- worker ----------

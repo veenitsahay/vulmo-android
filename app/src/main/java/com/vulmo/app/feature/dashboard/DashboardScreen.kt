@@ -15,6 +15,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import com.vulmo.app.BuildConfig
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -74,6 +76,14 @@ fun DashboardScreen(
                     "@${user?.username ?: ""} · ${user?.role ?: ""}",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (BuildConfig.DEBUG) {
+                    TextButton(
+                        onClick = { viewModel.toggleDemo() },
+                        contentPadding = PaddingValues(0.dp),
+                    ) {
+                        Text(if (viewModel.demoEnabled) "● Demo data: ON" else "○ Demo data: OFF")
+                    }
+                }
             }
         }
 
