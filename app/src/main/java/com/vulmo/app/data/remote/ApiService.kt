@@ -11,9 +11,11 @@ import com.vulmo.app.data.remote.dto.CreateRecipientRequest
 import com.vulmo.app.data.remote.dto.CreateTransferRequest
 import com.vulmo.app.data.remote.dto.EmployerProfileDto
 import com.vulmo.app.data.remote.dto.FxHistoryResponse
+import com.vulmo.app.data.remote.dto.AppleRequest
 import com.vulmo.app.data.remote.dto.GoogleRequest
 import com.vulmo.app.data.remote.dto.LenderOfferDto
 import com.vulmo.app.data.remote.dto.LoginRequest
+import com.vulmo.app.data.remote.dto.MicrosoftRequest
 import com.vulmo.app.data.remote.dto.PayrollConnectionDto
 import com.vulmo.app.data.remote.dto.QuoteDto
 import com.vulmo.app.data.remote.dto.QuoteRequest
@@ -40,6 +42,12 @@ interface ApiService {
 
     @POST("api/auth/google")
     suspend fun google(@Body body: GoogleRequest): AuthResponse
+
+    @POST("api/auth/apple")
+    suspend fun apple(@Body body: AppleRequest): AuthResponse
+
+    @POST("api/auth/microsoft")
+    suspend fun microsoft(@Body body: MicrosoftRequest): AuthResponse
 
     @POST("api/auth/refresh")
     suspend fun refresh(@Body body: RefreshRequest): AuthResponse

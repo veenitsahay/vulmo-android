@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -6,16 +8,30 @@ plugins {
     id("com.google.dagger.hilt.android")
 }
 
+// Release signing is driven by a gitignored `keystore.properties` at the project root
+// (or the matching VULMO_* env vars for CI). When neither is present the release build is
+// produced unsigned, so the project still builds for contributors without the upload key.
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+fun signingProp(key: String, env: String): String? =
+    keystoreProperties.getProperty(key) ?: System.getenv(env)
+
 android {
     namespace = "com.vulmo.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.vulmo.app"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
+        // Google Play requires a unique, higher versionCode for every upload — bump this
+        // (integer, monotonically increasing) on each release. versionName is the human label.
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
 
         // Base URL for the Vulmo backend. Trailing slash required by Retrofit.
         // Override per build type below if you want to point at a local server.
@@ -30,6 +46,28 @@ android {
             "GOOGLE_SERVER_CLIENT_ID",
             "\"314723781686-vo0i9vnevu9iv8keih06cibmjimnd25p.apps.googleusercontent.com\"",
         )
+
+        // Microsoft (Entra ID) sign-in. Set the app registration's client id + tenant to enable the
+        // "Continue with Microsoft" button; blank leaves it gated (shows a friendly setup message).
+        buildConfigField("String", "MS_CLIENT_ID", "\"\"")
+        buildConfigField("String", "MS_TENANT", "\"common\"")
+
+        // Sign in with Apple. Set the Services ID + HTTPS return URL (App Link) to enable the
+        // "Continue with Apple" button; blank leaves it gated. See AppleSignInHelper.
+        buildConfigField("String", "APPLE_SERVICES_ID", "\"\"")
+        buildConfigField("String", "APPLE_REDIRECT_URI", "\"\"")
+    }
+
+    signingConfigs {
+        create("release") {
+            val storeFilePath = signingProp("storeFile", "VULMO_KEYSTORE_FILE")
+            if (storeFilePath != null) {
+                storeFile = file(storeFilePath)
+                storePassword = signingProp("storePassword", "VULMO_KEYSTORE_PASSWORD")
+                keyAlias = signingProp("keyAlias", "VULMO_KEY_ALIAS")
+                keyPassword = signingProp("keyPassword", "VULMO_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -38,6 +76,10 @@ android {
             // buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8080/\"")
         }
         release {
+            // Sign with the upload key when it's configured; otherwise leave the build unsigned.
+            if (signingConfigs.getByName("release").storeFile != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

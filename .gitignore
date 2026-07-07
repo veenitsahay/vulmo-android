@@ -7,6 +7,12 @@
 /captures
 .externalNativeBuild
 .cxx
+.kotlin
 local.properties
 /app/build
 _capacitor-overlay
+
+# Release signing — never commit the keystore or its passwords
+/keystore.properties
+*.jks
+*.keystore

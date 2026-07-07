@@ -57,6 +57,10 @@ private val deliveryMethods = listOf("GCASH", "BKASH", "EASYPAISA", "CASH_PICKUP
 /** Emits the worker dashboard sections into a [LazyListScope]. */
 fun LazyListScope.workerDashboard(vm: DashboardViewModel) {
     val ui = vm.worker
+    // Live corridors from the user's country, right at the top (mirrors the web home strip).
+    if (ui.corridors.isNotEmpty()) {
+        item("corridors") { CorridorsStrip(ui.corridors) }
+    }
     item("balance") { BalanceCard(ui) }
     item("score") { ScoreCard(ui.score) }
     item("fx") { FxChartCard(ui) }

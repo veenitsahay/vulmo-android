@@ -21,10 +21,16 @@ data class AuthUiState(
 class AuthViewModel @Inject constructor(
     private val repo: AuthRepository,
     private val googleHelper: GoogleSignInHelper,
+    private val microsoftHelper: MicrosoftSignInHelper,
+    private val appleHelper: AppleSignInHelper,
 ) : ViewModel() {
 
     var ui by mutableStateOf(AuthUiState())
         private set
+
+    /** Whether each SSO provider is configured on this build (used to enable/label the buttons). */
+    val microsoftEnabled: Boolean get() = microsoftHelper.isConfigured()
+    val appleEnabled: Boolean get() = appleHelper.isConfigured()
 
     fun login(identifier: String, password: String, onSuccess: () -> Unit) {
         if (identifier.isBlank() || password.isBlank()) {
@@ -92,6 +98,40 @@ class AuthViewModel @Inject constructor(
             googleHelper.getIdToken(context)
                 .onSuccess { idToken ->
                     repo.loginWithGoogle(idToken, accountType)
+                        .onSuccess { ui = ui.copy(loading = false); onSuccess() }
+                        .onFailure { ui = ui.copy(loading = false, error = it.message) }
+                }
+                .onFailure { ui = ui.copy(loading = false, error = it.message) }
+        }
+    }
+
+    /**
+     * Native Microsoft sign-in: obtain an Entra ID token, then exchange it at /api/auth/microsoft.
+     * [accountType] only matters when the Microsoft account is new to Vulmo.
+     */
+    fun loginWithMicrosoft(context: Context, accountType: String, onSuccess: () -> Unit) {
+        ui = ui.copy(loading = true, error = null)
+        viewModelScope.launch {
+            microsoftHelper.getIdToken(context)
+                .onSuccess { idToken ->
+                    repo.loginWithMicrosoft(idToken, accountType)
+                        .onSuccess { ui = ui.copy(loading = false); onSuccess() }
+                        .onFailure { ui = ui.copy(loading = false, error = it.message) }
+                }
+                .onFailure { ui = ui.copy(loading = false, error = it.message) }
+        }
+    }
+
+    /**
+     * Native Apple sign-in: obtain an Apple identity token (+ name on first authorization), then
+     * exchange it at /api/auth/apple. [accountType] only matters when the Apple account is new.
+     */
+    fun loginWithApple(context: Context, accountType: String, onSuccess: () -> Unit) {
+        ui = ui.copy(loading = true, error = null)
+        viewModelScope.launch {
+            appleHelper.getCredential(context)
+                .onSuccess { cred ->
+                    repo.loginWithApple(cred.idToken, accountType, cred.firstName, cred.lastName)
                         .onSuccess { ui = ui.copy(loading = false); onSuccess() }
                         .onFailure { ui = ui.copy(loading = false, error = it.message) }
                 }

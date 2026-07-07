@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="vulmo_navy">#0A2540</color>
-    <color name="vulmo_blue">#1A3FFF</color>
+    <color name="vulmo_navy">#053745</color>
+    <color name="vulmo_teal">#05A193</color>
+    <!-- White brand tile behind the colored V mark (matches the web favicon). -->
+    <color name="vulmo_paper">#FDFDFD</color>
     <color name="white">#FFFFFFFF</color>
     <color name="black">#FF000000</color>
 </resources>

@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.vulmo.app.ui.components.ErrorBanner
+import com.vulmo.app.ui.components.SsoButton
 import com.vulmo.app.ui.components.VulmoLogo
 import com.vulmo.app.ui.components.VulmoPrimaryButton
 import com.vulmo.app.ui.components.VulmoTextField
@@ -84,6 +85,20 @@ fun LoginScreen(
         ) {
             Text("Continue with Google")
         }
+        Spacer(Modifier.height(12.dp))
+
+        SsoButton(
+            text = "Continue with Microsoft",
+            enabled = !ui.loading,
+            onClick = { viewModel.loginWithMicrosoft(context, "worker", onLoggedIn) },
+        )
+        Spacer(Modifier.height(12.dp))
+
+        SsoButton(
+            text = "Continue with Apple",
+            enabled = !ui.loading,
+            onClick = { viewModel.loginWithApple(context, "worker", onLoggedIn) },
+        )
         Spacer(Modifier.height(24.dp))
 
         Row(

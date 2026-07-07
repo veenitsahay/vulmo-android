@@ -22,6 +22,20 @@ data class GoogleRequest(
     val accountType: String = "worker",
 )
 
+data class AppleRequest(
+    val idToken: String,
+    val accountType: String = "worker",
+    // Apple only shares the name on first authorization (never inside the token),
+    // so it rides along for account creation.
+    val firstName: String? = null,
+    val lastName: String? = null,
+)
+
+data class MicrosoftRequest(
+    val idToken: String,
+    val accountType: String = "worker",
+)
+
 data class RefreshRequest(
     val refreshToken: String?,
 )

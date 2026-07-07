@@ -2,8 +2,10 @@ package com.vulmo.app.data
 
 import com.vulmo.app.data.remote.ApiService
 import com.vulmo.app.data.remote.safeApiCall
+import com.vulmo.app.data.remote.dto.AppleRequest
 import com.vulmo.app.data.remote.dto.GoogleRequest
 import com.vulmo.app.data.remote.dto.LoginRequest
+import com.vulmo.app.data.remote.dto.MicrosoftRequest
 import com.vulmo.app.data.remote.dto.RefreshRequest
 import com.vulmo.app.data.remote.dto.RegisterRequest
 import com.vulmo.app.data.remote.dto.UserDto
@@ -29,6 +31,23 @@ class AuthRepository @Inject constructor(
 
     suspend fun loginWithGoogle(idToken: String, accountType: String): Result<UserDto> = safeApiCall {
         val auth = api.google(GoogleRequest(idToken, accountType))
+        session.save(auth)
+        auth.user
+    }
+
+    suspend fun loginWithApple(
+        idToken: String,
+        accountType: String,
+        firstName: String?,
+        lastName: String?,
+    ): Result<UserDto> = safeApiCall {
+        val auth = api.apple(AppleRequest(idToken, accountType, firstName, lastName))
+        session.save(auth)
+        auth.user
+    }
+
+    suspend fun loginWithMicrosoft(idToken: String, accountType: String): Result<UserDto> = safeApiCall {
+        val auth = api.microsoft(MicrosoftRequest(idToken, accountType))
         session.save(auth)
         auth.user
     }
